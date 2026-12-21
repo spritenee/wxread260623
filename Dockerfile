@@ -18,9 +18,12 @@ RUN python -m pip install --no-cache-dir \
     'urllib3>=2.2.3'
 
 # 创建 cron 任务（每天凌晨1点执行）
-RUN echo "0 1 * * * cd /app && /usr/local/bin/python3 main.py >> /app/logs/\$(date +\%Y-\%m-\%d).log 2>&1" > /etc/cron.d/wxread-cron
-RUN chmod 0644 /etc/cron.d/wxread-cron
-RUN crontab /etc/cron.d/wxread-cron
+RUN mkdir -p /etc/cron.d \
+ && apt-get update && apt-get install -y --no-install-recommends cron \
+ && rm -rf /var/lib/apt/lists/*
+RUN echo "0 1 * * * cd /app && /usr/local/bin/python3 main.py >> /app/logs/\$(date +\\%Y-\\%m-\\%d).log 2>&1" > /etc/cron.d/wxread-cron \
+ && chmod 0644 /etc/cron.d/wxread-cron \
+ && crontab /etc/cron.d/wxread-cron
 
 # 启动命令
 CMD ["python", "scheduler.py"]
